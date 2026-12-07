@@ -105,3 +105,26 @@ s = s.replace(
     link("申込", "button") + '<p class="notice">11月16日（月）締切・先着5組20名。コメント欄に平均スコアをご記入ください。</p><details class="details"><summary>ゴルフコンペの詳細・申込方法を見る',
     1)
 p.write_text(s, encoding="utf-8")
+
+
+# Keep the upcoming schedule clean; retain historical details in a separate archive.
+p = Path("schedule.html")
+s = p.read_text(encoding="utf-8")
+from datetime import datetime, timedelta, timezone, date
+today = datetime.now(timezone(timedelta(hours=9))).date()
+past = []
+def archive_past(m):
+    block = m.group(0)
+    d = re.search(r'<div class="date">\s*(\d{4})年(\d{1,2})月(\d{1,2})日', block)
+    if d and date(*map(int, d.groups())) < today:
+        block = re.sub(r'<a\b[^>]*>.*?</a>', lambda a: '' if re.search(r'申込|申し込|出欠|回答', a.group(0)) else a.group(0), block, flags=re.S)
+        past.append(block)
+        return ''
+    return block
+upcoming = re.sub(r'<article\b[^>]*class="event"[^>]*>.*?</article>', archive_past, s, flags=re.S)
+if past:
+    archive = s[:s.index('<section class="events">')] + '<section class="events"><div class="wrap"><p><a class="btn" href="schedule.html">活動予定に戻る</a></p>' + ''.join(reversed(past)) + '</div></section></main><footer>© 盛心実践会千葉</footer></body></html>'
+    archive = archive.replace('<h1>活動予定</h1>', '<h1>過去の活動</h1>').replace('<title>活動予定', '<title>過去の活動').replace('盛心実践会千葉の勉強会・例会・大会・イベントをまとめてご案内します。最新の予定はこのページをご確認ください。', 'これまでの勉強会・大会・イベントの開催案内です。')
+    Path("past-events.html").write_text(archive, encoding="utf-8")
+    upcoming = upcoming.replace('<div class="info"><strong>活動予定について', '<p><a class="btn" href="past-events.html">過去の活動を見る →</a></p><div class="info"><strong>活動予定について', 1)
+    p.write_text(upcoming, encoding="utf-8")
