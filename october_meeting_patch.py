@@ -47,3 +47,30 @@ if 'id="october-2026"' not in e:
         raise RuntimeError("LINE entry event insertion point not found")
     e = e.replace(marker, oct_entry + "\n" + marker, 1)
 entry.write_text(e, encoding="utf-8")
+
+
+# December is now the next meeting. Restore the current source section after
+# historical patches have run, retaining October in the activity schedule.
+import subprocess
+source = subprocess.check_output(["git", "show", "HEAD:index.html"], text=True, encoding="utf-8")
+current = re.search(r'<section id="next" class="next">.*?</section>', source, re.S).group(0)
+if "2026年12月22日" in current:
+    current = current.replace('href="#access"', 'href="schedule.html#december-2026"').replace('会場アクセスを見る', '開催概要を見る')
+    p = Path("index.html")
+    h = p.read_text(encoding="utf-8")
+    h = re.sub(r'<section id="next" class="next">.*?</section>', lambda _: current, h, count=1, flags=re.S)
+    p.write_text(h, encoding="utf-8")
+    p = Path("schedule.html")
+    h = p.read_text(encoding="utf-8")
+    h = h.replace('<article class="event"><div class="event-head"><div class="date">2026年12月22日', '<article class="event" id="december-2026"><div class="event-head"><div class="date">2026年12月22日')
+    p.write_text(h, encoding="utf-8")
+    p = Path("member.html")
+    h = p.read_text(encoding="utf-8")
+    new = '<section><div class="wrap"><div class="section-title"><h2>次回の勉強会</h2><p>2026年12月22日（火）</p></div><article class="card"><h3>12月度 合同自主例会｜経営12ヶ条 第5条</h3><p>自主例会 18:00〜19:30／望年コンパ 19:30〜21:00<br>塾生無料・オブザーバー5,000円（コンパ費用込み）</p><a class="btn" href="index.html#next">詳細を見る →</a></article></div></section>'
+    h = re.sub(r'<section><div class="wrap"><div class="section-title"><h2>次回の勉強会</h2>.*?</section>', lambda _: new, h, count=1, flags=re.S)
+    p.write_text(h, encoding="utf-8")
+    p = Path("entry.html")
+    h = p.read_text(encoding="utf-8")
+    new = '<section class="event" id="december-2026"><div class="event-content"><h2>12月22日（火）合同自主例会</h2><div class="info">自主例会 18:00〜19:30／望年コンパ 19:30〜21:00<br>グリーンセミナールーム<br>塾生無料・オブザーバー5,000円（コンパ費用込み）</div><a class="button" href="index.html#next">開催概要を見る →</a></div></section>'
+    h = re.sub(r'<section class="event" id="october-2026">.*?</section>', lambda _: new, h, count=1, flags=re.S)
+    p.write_text(h, encoding="utf-8")
