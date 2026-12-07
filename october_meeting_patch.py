@@ -66,11 +66,11 @@ if "2026年12月22日" in current:
     p.write_text(h, encoding="utf-8")
     p = Path("member.html")
     h = p.read_text(encoding="utf-8")
-    new = '<section><div class="wrap"><div class="section-title"><h2>次回の勉強会</h2><p>2026年12月22日（火）</p></div><article class="card"><h3>12月度 合同自主例会｜経営12ヶ条 第5条</h3><p>自主例会 18:00〜19:30／望年コンパ 19:30〜21:00<br>塾生無料・オブザーバー5,000円（コンパ費用込み）</p><a class="btn" href="index.html#next">詳細を見る →</a></article></div></section>'
+    new = '<section><div class="wrap"><div class="section-title"><h2>次回の勉強会</h2><p>2026年12月22日（火）</p></div><article class="card"><h3>12月度 合同自主例会｜経営12ヶ条 第5条</h3><p>自主例会 18:00〜19:30（会場・Zoom）／望年コンパ 19:30〜21:00（会場）<br>塾生無料・オブザーバー5,000円（コンパ費用込み）</p><a class="btn" href="index.html#next">詳細を見る →</a></article></div></section>'
     h = re.sub(r'<section><div class="wrap"><div class="section-title"><h2>次回の勉強会</h2>.*?</section>', lambda _: new, h, count=1, flags=re.S)
     p.write_text(h, encoding="utf-8")
     p = Path("entry.html")
     h = p.read_text(encoding="utf-8")
-    new = '<section class="event" id="december-2026"><div class="event-content"><h2>12月22日（火）合同自主例会</h2><div class="info">自主例会 18:00〜19:30／望年コンパ 19:30〜21:00<br>グリーンセミナールーム<br>塾生無料・オブザーバー5,000円（コンパ費用込み）</div><a class="button" href="index.html#next">開催概要を見る →</a></div></section>'
+    new = '<section class="event" id="december-2026"><div class="event-content"><h2>12月22日（火）合同自主例会</h2><div class="info">自主例会 18:00〜19:30（会場・Zoom）／望年コンパ 19:30〜21:00（会場）<br>グリーンセミナールーム<br>塾生無料・オブザーバー5,000円（コンパ費用込み）</div><a class="button" href="index.html#next">開催概要を見る →</a></div></section>'
     h = re.sub(r'<section class="event" id="october-2026">.*?</section>', lambda _: new, h, count=1, flags=re.S)
     p.write_text(h, encoding="utf-8")
